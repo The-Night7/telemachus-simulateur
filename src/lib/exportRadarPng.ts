@@ -754,7 +754,11 @@ export async function renderRadarPng({
     drawComparePolygon(ctx, c.stats, capAt10, c.color, MAIN_GEO, compares.length > 2 ? 0 : 0.1, compareDash(i))
   );
 
-  drawStatLabels(ctx, LABELS, MAIN_GEO, stats);
+  // Annotation "(valeur)" d'après les stats EFFECTIVES (amplifiées / déamplifiées s'il y
+  // a un modificateur), jamais d'après la forme d'origine — sinon un dépassement qui
+  // n'existe plus en déamp (ex: Trick 16.3 → 8.2) resterait affiché comme effectif.
+  // Cf. graph-unordinary : amplifierStats ?? deamplifierStats ?? stats.
+  drawStatLabels(ctx, LABELS, MAIN_GEO, modifier?.stats ?? stats);
   ctx.restore();
 
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));

@@ -71,7 +71,7 @@ export const RadarChart = ({
 
         {/* Déamplificateur : la forme d'origine s'efface en fantôme. */}
         {!hasLayers && deamplifiedStats && (
-          <polygon points={getPoints(stats, capAt10)} fill="rgba(255, 255, 255, 0.12)" stroke="none" className="transition-all duration-500 ease-in-out" />
+          <polygon points={getPoints(stats, capAt10)} fill="rgba(255, 255, 255, 0.2)" stroke="none" className="transition-all duration-500 ease-in-out" />
         )}
 
         {!hasLayers && (
@@ -89,7 +89,7 @@ export const RadarChart = ({
           <polygon key={`layer-amp-${layer.id}`} points={getPoints(layer.modifiedStats, capAt10)} fill="rgba(255, 215, 0, 0.25)" stroke="none" className="transition-all duration-500 ease-in-out" />
         ))}
         {deamplifiedStats && layers.map(layer => (
-          <polygon key={`layer-ghost-${layer.id}`} points={getPoints(layer.stats, capAt10)} fill="rgba(255, 255, 255, 0.12)" stroke="none" className="transition-all duration-500 ease-in-out" />
+          <polygon key={`layer-ghost-${layer.id}`} points={getPoints(layer.stats, capAt10)} fill="rgba(255, 255, 255, 0.2)" stroke="none" className="transition-all duration-500 ease-in-out" />
         ))}
         {layers.map(layer => (
           <polygon
@@ -144,7 +144,11 @@ export const RadarChart = ({
             respecte l'option capAt10. Les valeurs réelles restent visibles dans la grille
             de stats en dessous, indépendamment de cette option. */}
         {keys.map((key, i) => {
-          const val = stats[key] || 1;
+          // Position d'après la forme EFFECTIVE (amplifiée / déamplifiée), pas la forme
+          // d'origine : en déamp, un dépassement qui n'existe plus ne doit pas repousser
+          // le label comme s'il était effectif. Plafonnée comme la forme avec capAt10.
+          const shown = (amplifiedStats || mainStats)[key] || 1;
+          const val = capAt10 ? Math.min(shown, maxStat) : shown;
           const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
           const currentRadius = (val / maxStat) * radius;
           const rText = Math.max(radius, currentRadius) + 35;
